@@ -1,0 +1,97 @@
+# config/email_patterns.yaml
+contact_pages:
+  common_urls:
+    - "/contact"
+    - "/contact-us"
+    - "/contact_us"
+    - "/about"
+    - "/about-us"
+    - "/team"
+    - "/staff"
+    - "/people"
+    - "/leadership"
+    - "/management"
+    - "/press"
+    - "/media"
+    - "/careers"
+    - "/jobs"
+    - "/info"
+
+email_patterns:
+  # High confidence patterns (95%+ success rate)
+  high_confidence:
+    - "info@{domain}"
+    - "contact@{domain}"
+    - "hello@{domain}"
+    - "mail@{domain}"
+    - "office@{domain}"
+
+  # Medium confidence patterns (70%+ success rate)
+  medium_confidence:
+    - "sales@{domain}"
+    - "support@{domain}"
+    - "service@{domain}"
+    - "admin@{domain}"
+    - "reception@{domain}"
+    - "inquiries@{domain}"
+
+  # Keyword-specific patterns (based on business type keywords)
+  keyword_specific:
+    # Food service businesses
+    food_keywords: ["restaurant", "cafe", "bistro", "diner", "pizza"]
+    food_patterns:
+      - "reservations@{domain}"
+      - "bookings@{domain}"
+      - "orders@{domain}"
+      - "delivery@{domain}"
+
+    # Professional service businesses
+    professional_keywords: ["lawyer", "attorney", "accounting", "CPA", "consulting"]
+    professional_patterns:
+      - "consultation@{domain}"
+      - "appointments@{domain}"
+      - "legal@{domain}"
+      - "partner@{domain}"
+
+    # Home service businesses
+    home_service_keywords: ["plumber", "electrician", "contractor", "landscaping"]
+    home_service_patterns:
+      - "estimates@{domain}"
+      - "quotes@{domain}"
+      - "scheduling@{domain}"
+      - "service@{domain}"
+
+# Email extraction rules
+extraction_rules:
+  # Regex patterns for finding emails in HTML
+  patterns:
+    - '\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'
+    - 'mailto:([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,})'
+
+  # Text patterns that often precede emails
+  context_clues:
+    - "email us at"
+    - "contact us at"
+    - "reach us at"
+    - "send email to"
+    - "write to us"
+    - "email:"
+    - "e-mail:"
+    - "@"
+
+# Validation settings
+validation:
+  check_mx_record: true
+  verify_smtp: false  # Too aggressive, can get blocked
+  exclude_domains:
+    - "example.com"
+    - "test.com"
+    - "domain.com"
+
+  confidence_scoring:
+    found_on_contact_page: 0.9
+    matches_common_pattern: 0.8
+    found_in_whois: 0.7
+    found_in_social_media: 0.8
+    found_in_deep_crawl: 0.6
+    matches_business_name: 0.1  # Bonus if email contains business name

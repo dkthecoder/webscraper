@@ -1,0 +1,255 @@
+# config/system_settings.yaml
+# System-wide configuration and controls
+
+# Global settings for all searches
+global_settings:
+  max_results_per_search: 500
+  exclude_chains: true
+  min_rating: 3.0
+  require_website: false
+  min_email_confidence: 0.6
+
+  # Performance & Safety
+  run_parallel: false
+  max_concurrent: 2
+  enable_proxy_rotation: false
+
+  # 🚀 POWERHOUSE HYBRID SCRAPER Configuration
+  enable_search_engines: true      # Enabled for Swedish market with Selenium
+  enable_directory_search: true     # ✅ Business directories: Manta, Chamber, Yellow Pages
+  enable_social_media: false        # Social media: Facebook Business, LinkedIn Companies (complex implementation)
+  merge_strategy: "combine"         # "combine", "search_first", "directories_first"
+
+  # 🔍 KEYWORD ENHANCEMENT SETTINGS
+  keyword_enhancement:
+    enable_combinations: true        # Combine keywords for better results
+    max_combinations: 2              # Max keywords per combination (e.g., "restaurant Stockholm")
+    combine_with_location: true      # Add location to each keyword
+    pagination_per_keyword: true     # Paginate through multiple pages per keyword
+    max_pages_per_keyword: 3         # Maximum pages to scrape per keyword
+    realtime_export: true           # Export businesses immediately as found
+
+# 🚀 SCRAPER POOL CONFIGURATION - NEW ARCHITECTURE
+scraper_pool:
+  enabled: true
+  max_concurrent_workers: 4  # Parallel workers (Google, Maps, Bing, DuckDuckGo, Deep Crawl)
+  cpu_throttling: true       # Prevent 100% CPU usage
+  worker_delay_between_requests: 2.0  # Stagger requests between workers
+
+  # Worker-specific configurations
+  workers:
+    google_search:
+      enabled: true
+      quota_per_keyword: 50   # Max results per keyword
+      max_pages: 5            # Max pages to crawl
+      timeout: 60             # Timeout per operation
+      deep_crawl: true        # Enable website crawling
+
+    google_maps:
+      enabled: true
+      quota_per_keyword: 30
+      max_pages: 3
+      timeout: 60
+      deep_crawl: true
+      click_through: true     # Click through listings for full profiles
+
+    bing_search:
+      enabled: true
+      quota_per_keyword: 20
+      max_pages: 3
+      timeout: 45
+      deep_crawl: true
+
+    duckduckgo:
+      enabled: true
+      quota_per_keyword: 15
+      max_pages: 3
+      timeout: 45
+      deep_crawl: false       # DuckDuckGo simpler approach
+
+    website_crawler:
+      enabled: true
+      quota_per_keyword: 10   # Deep crawl enhancement of existing results
+      max_pages: 1
+      timeout: 30
+      deep_crawl: true
+
+# 🧵 LEGACY THREADING CONFIGURATION (deprecated)
+threading:
+  enabled: false  # Replaced by scraper_pool
+
+# 🔄 Resume and checkpoint system settings
+resume_system:
+  enabled: true
+  checkpoint_frequency: "keyword"  # Options: "keyword", "10_keywords", "business", "10_businesses"
+  global_deduplication: true
+  progress_tracking: true
+
+# 📱 Mobile-first scraping strategy
+mobile_strategy:
+  enabled: true
+  timeout_per_url: 30  # Seconds to try each URL type
+  preferred_order: ["mobile", "lite", "full"]
+
+# 🔄 Global deduplication settings
+global_deduplication:
+  enabled: true
+  fingerprint_storage: "data/state/global_business_fingerprints.json"
+  matching_strategy: ["website_domain", "phone_plus_name", "name_plus_address", "email_plus_name"]
+
+  # Rate Limiting (auto-adjusts based on response times)
+  rate_limiting:
+    google_maps_delay: 2.0      # seconds between requests
+    website_crawl_delay: 1.5
+    social_media_delay: 3.0
+    auto_adjust: true           # Increase delays if getting blocked
+    max_delay: 10.0            # Maximum delay if auto-adjusting
+
+  # Balance Controls
+  quality_vs_quantity: "balanced"  # Options: "quality", "balanced", "quantity"
+  speed_vs_stealth: "balanced"     # Options: "speed", "balanced", "stealth"
+  breadth_vs_depth: "balanced"     # Options: "breadth", "balanced", "depth"
+
+  # Recovery & Resume
+  enable_resume: true              # Save progress and resume interrupted searches
+  checkpoint_interval: 50         # Save progress every N businesses
+
+  # Duplicate Detection
+  duplicate_detection:
+    enabled: true
+    match_fields: ["business_name", "phone", "website"]  # Fields to check for duplicates
+    similarity_threshold: 0.85    # How similar names need to be (0-1)
+    cross_search_dedup: true     # Remove duplicates across different searches
+
+  # Error Handling & Retries
+  error_handling:
+    max_retries: 3
+    retry_delay: 5.0             # seconds
+    skip_on_captcha: true        # Skip businesses that require captcha
+    skip_on_block: true          # Skip if IP appears blocked
+    continue_on_error: true      # Keep going even if some businesses fail
+
+  # Logging & Progress
+  logging:
+    show_progress: true          # Real-time progress display
+    log_to_file: true           # Also save to log file
+    log_file_path: "logs/scraper.log"
+    console_level: "INFO"        # DEBUG, INFO, WARNING, ERROR
+    file_level: "DEBUG"         # More detailed in file
+
+  # Seasonal Business Detection
+  seasonal_detection:
+    enabled: false               # Set per search target or globally
+    check_patterns: ["seasonal", "summer only", "winter", "holiday", "tax season"]
+    warn_off_season: true       # Alert if scraping off-season businesses
+
+
+# Data Sources Configuration - POWERHOUSE APPROACH
+data_sources:
+  # All sources enabled for maximum business discovery
+  primary_sources: ["multi_search_engines", "google_my_business"]
+  secondary_sources: ["business_directories", "social_media"]
+  coverage_strategy: "cast_widest_net"  # Use all available sources
+
+  # 🥷 STEALTH WEB SCRAPING - Anti-bot evasion enabled!
+  web_scraping:
+    search_engines: ["duckduckgo", "bing"]            # DuckDuckGo most permissive, Bing moderate
+    user_agent_rotation: true                         # Rotate realistic browser fingerprints
+    proxy_rotation: false                             # Set to true if you have proxy list
+    max_results_per_source: 100                       # Pagination gets more results per source
+    stealth_mode: true                                # Enable all anti-bot evasion techniques
+
+    # 🥷 Advanced Stealth Settings
+    pagination_enabled: true                          # Paginate through multiple pages
+    block_detection: true                             # Detect and handle blocking
+    retry_logic: true                                 # Retry failed requests with backoff
+    random_delays: true                               # Human-like timing patterns
+    header_randomization: true                        # Randomize browser headers
+
+# CSV Output Configuration
+csv_output:
+  default_format: "instantly"  # or "apollo" or "custom"
+  auto_export: true  # Automatically create CSV files
+  combine_all_searches: false  # true = one big CSV, false = separate CSV per search
+  output_directory: "data/exports/"
+
+  # Instantly.ai format
+  instantly_format:
+    filename_pattern: "{search_name}_{date}_instantly.csv"
+    columns:
+      - field: "first_name"
+        source: "extracted_from_business_name"
+        default: "Business Owner"
+      - field: "last_name"
+        source: "extracted_from_business_name"
+        default: ""
+      - field: "email"
+        source: "email"
+        required: true
+      - field: "company"
+        source: "business_name"
+      - field: "website"
+        source: "website"
+      - field: "phone"
+        source: "phone"
+      - field: "city"
+        source: "city"
+      - field: "industry"
+        source: "category"
+
+  # Apollo.io format
+  apollo_format:
+    filename_pattern: "{search_name}_{date}_apollo.csv"
+    columns:
+      - field: "First Name"
+        source: "extracted_from_business_name"
+        default: "Owner"
+      - field: "Last Name"
+        source: "extracted_from_business_name"
+        default: ""
+      - field: "Email"
+        source: "email"
+        required: true
+      - field: "Company"
+        source: "business_name"
+      - field: "Title"
+        source: "default"
+        default: "Business Owner"
+      - field: "Industry"
+        source: "category"
+      - field: "Website"
+        source: "website"
+      - field: "Phone"
+        source: "phone"
+      - field: "Location"
+        source: "full_address"
+
+  # Custom format (flexible)
+  custom_format:
+    filename_pattern: "{search_name}_{date}.csv"
+    columns:
+      - field: "business_name"
+        source: "business_name"
+      - field: "email"
+        source: "email"
+      - field: "phone"
+        source: "phone"
+      - field: "website"
+        source: "website"
+      - field: "address"
+        source: "address"
+      - field: "city"
+        source: "city"
+      - field: "keywords_found"
+        source: "keywords_matched"
+      - field: "email_confidence"
+        source: "email_confidence_score"
+      - field: "data_source"
+        source: "source"
+
+# Dry Run & Testing
+dry_run:
+  enabled: false                 # Set to true for preview mode
+  max_preview_results: 20       # Limit results in dry run
+  show_email_patterns: true     # Preview which email patterns would be tested
+  estimate_time: true          # Show estimated scraping time

@@ -1,0 +1,355 @@
+# config/searches.yaml
+# Search definitions - what to search for and where
+
+search_targets:
+  - name: "chicago_food_businesses"
+    activate: false  # 🔴 DISABLED FOR TESTING - Toggle this to turn on/off
+    country: "United States"
+    city: "Chicago"  # Means entire city/metro area
+    keywords: ["restaurant", "cafe", "bistro", "diner", "eatery", "pizza", "mexican", "italian"]
+    exclude: ["chain", "franchise", "mcdonalds", "subway", "starbucks"]
+    category: "food_service"
+    # Multi-location business handling
+    multi_location_strategy: "main_only"  # Options: "main_only", "all_locations", "separate_entries"
+
+
+  # 🇸🇪 SWEDISH MARKET SEARCHES
+  - name: "stockholm_local_businesses"
+    activate: true  # 🟢 WILL RUN - Swedish market focus
+    country: "Sweden"
+    city: "Stockholm"
+    keywords: [
+      # 🍽️ RESTAURANTS & CAFÉS - Comprehensive Swedish + International Cuisines
+      # Swedish Traditional
+      "restaurang", "restaurant", "krog", "matställe", "värdshus", "gästgiveri", "kvarterskrog",
+      "lunchrestaurang", "lunchställe", "husmanskost", "svensk mat", "hemlagat", "dagens lunch",
+      "familjerestaurang", "närrestaurang", "stadskrog", "sjökrog", "skärgårdskrog",
+
+      # Cafés & Bakeries
+      "café", "kafé", "fik", "konditori", "bageri", "brödbod", "kaffebar", "espressobar",
+      "tehus", "smoothiebar", "juicebar", "kafferostare", "lunchcafé", "frukostcafé",
+      "bullar", "kanelbulle", "fikabröd", "tårtbutik", "chokladbutik", "glass",
+
+      # 🌍 International Cuisines - Mom & Pop Focus
+      # Asian
+      "thai", "thairestaurang", "thai mat", "thaikök", "pad thai", "thai take away",
+      "kinarestaurang", "kinesisk mat", "wok", "dumplings", "dim sum", "peking",
+      "sushi", "sushirestaurang", "sushiBar", "ramen", "japansk mat", "bentobox", "yakitori",
+      "vietnamesisk", "pho", "banh mi", "vietnamesisk restaurang", "saigon",
+      "koreansk", "korean bbq", "kimchi", "bibimbap", "bulgogi",
+      "indisk restaurang", "indisk mat", "curry", "tandoori", "naan", "masala",
+      "pakistansk", "afghansk", "nepalesisk", "tibetansk", "bengalisk",
+
+      # Middle Eastern & Mediterranean
+      "kebab", "kebabtake", "kebabhouse", "döner", "gyros", "shawarma", "istanbul",
+      "falafel", "hummus", "mezze", "libanesisk", "syrisk", "turkisk", "ottoman",
+      "grekisk restaurang", "grekisk taverna", "souvlaki", "moussaka", "tzatziki",
+      "italiensk restaurang", "italiensk mat", "pasta", "trattoria", "osteria", "ristorante",
+      "pizzeria", "pizzakrog", "pizza", "calzone", "focaccia", "napoli", "siciliansk",
+      "spansk", "tapas", "paella", "bodega", "portugisisk", "churros",
+
+      # European
+      "fransk", "bistro", "brasserie", "crêperie", "patisserie", "café francais",
+      "tysk", "würst", "schnitzel", "bierstube", "bratwurst",
+      "polska", "pierogi", "polsk mat", "östeuropeisk", "slavisk",
+      "rysk", "ukrainsk", "baltisk", "tjeckisk", "ungersk", "rumänsk",
+      "irländsk pub", "brittisk pub", "fish and chips", "engelsk frukost",
+
+      # Americas
+      "mexikansk", "tacos", "burrito", "taqueria", "tex-mex", "quesadilla", "nachos",
+      "amerikansk", "diner", "burger", "hamburgerkrog", "hamburgerrestaurang", "wings",
+      "bbq", "grill", "steakhouse", "köttrestaurang", "ribs", "smokehouse",
+      "latinamerikansk", "brasiliansk", "churrasco", "peruansk", "ceviche", "pisco",
+      "argentinsk", "empanadas", "colombiansk", "kubansk", "karibisk", "jerk",
+
+      # African
+      "etiopisk", "eritreansk", "somalisk", "afrikansk mat", "injera", "berbere",
+      "marockansk", "tagine", "couscous", "nordafrikansk", "algerisk", "tunisisk",
+      "sydafrikansk", "nigeriansk", "kenyansk", "ugandisk", "ghanansk",
+
+      # Nordic & Scandinavian Specialties
+      "fiskrestaurang", "skaldjur", "räkfrossa", "laxrestaurang", "sillamiddag",
+      "vegansk", "vegetarisk", "rawfood", "hälsokost", "ekologisk", "glutenfri",
+      "gårdscafé", "lanthandel café", "bygdegård", "hembygdsgård", "KRAV",
+      "norrländsk", "skånsk", "gotländsk", "västkust", "östkust",
+
+      # Food Trucks & Street Food
+      "foodtruck", "gatukök", "korvmoj", "korvkiosk", "glassvagn", "glasskiosk",
+      "marknad mat", "torghandel", "saluhall", "mathall", "street food",
+
+      # 🛍️ SMALL SHOPS & RETAIL - Mom & Pop Focus
+      # Food Shops
+      "närbutik", "kvartersbutik", "lanthandel", "matbutik", "livsmedel", "ICA Nära",
+      "delikatess", "deli", "chark", "ost", "ostebutik", "fiskaffär", "köttaffär",
+      "grönsakshandel", "frukt och grönt", "ekologisk butik", "hälsokostbutik",
+      "godisbutik", "choklad", "konfektyr", "nötter", "torkad frukt",
+      "vinbutik", "ölbutik", "systembolag ombud", "spritbutik",
+      "kryddbutik", "asiatisk butik", "orientlivs", "import", "etnisk mat",
+
+      # Specialty Retail
+      "tobaksaffär", "pressbyråer", "tidningar", "lotteri", "tipstjänst",
+      "sybehörsaffär", "garnaffär", "handarbete", "tyger", "syateljé",
+      "leksaksaffär", "hobbyaffär", "modellbygge", "pussel", "brädspel",
+      "musikaffär", "instrument", "gitarr", "piano", "noter",
+      "konsthandel", "galleri", "ramaffär", "konstnärsmaterial",
+      "pappershandel", "kontorsmaterial", "pennbutik", "kalendrar",
+      "djuraffär", "akvarium", "fågel", "reptil", "hundfrisör",
+      "begagnat", "second hand", "retro", "loppis", "vintage", "antik",
+
+      # 🔧 SERVICES & TRADES - Small Business Focus
+      # Home Services
+      "lokalvård", "städfirma", "hemstäd", "fönsterputsare", "flyttstäd",
+      "skräddare", "skomakare", "kemtvätt", "tvätteri", "strykservice",
+      "låssmed", "nyckeltillverkning", "säkerhet", "larm", "kameraövervakning",
+      "datorreparation", "mobilreparation", "TV-reparation", "elektronikservice",
+      "fotografer", "fotostudio", "passfoto", "porträttfoto", "framkallning",
+
+      # Personal Services
+      "tatuerare", "tatuering", "piercing", "bodyart", "tatueringsstudio",
+      "hunddagis", "hundpromenad", "kattpassning", "djurpensionat", "hundtrim",
+      "fotvård", "pedikyr", "manikyr", "nagelvård", "nagelförlängning",
+      "solarium", "solariumstudio", "spraytan", "brun utan sol",
+      "bantning", "viktcoach", "viktväktarna", "näringsrådgivare",
+
+      # Automotive
+      "bilverkstad", "mekaniker", "däckverkstad", "däckbyte", "bilservice",
+      "plåtslagare", "billackering", "bilglas", "vindrutor", "bilrekond",
+      "motorcykelverkstad", "mopedservice", "cykelverkstad", "cykelreparation",
+      "biluthyrning", "släputhyrning", "husbilsuthyrning", "transportuthyrning",
+
+      # Education & Training
+      "körskola", "trafikskola", "motorcykelkörskola", "mopedkörskola",
+      "språkskola", "svenskundervisning", "SFI", "engelska", "privatlärare",
+      "musikskola", "pianolärare", "gitarrlärare", "sånglärare", "dansskola",
+      "ridskola", "ridhus", "hästuthyrning", "ponnyridning", "stallplats",
+      "simskola", "simundervisning", "babysim", "vattengympa",
+
+      # Health & Therapy (Small Practices)
+      "akupunktur", "akupunktör", "zonterapi", "healing", "reiki",
+      "homeopat", "naturläkare", "örtmedicin", "alternativmedicin",
+      "psykolog", "psykoterapeut", "samtalsterapi", "parterapi", "familjeterapi",
+      "logoped", "talterapi", "dyslexiutredning", "läs och skriv",
+      "dietist", "nutritionist", "kostbehandling", "allergitest",
+
+      # Creative & Artisan
+      "konstnär", "målare", "skulptör", "keramiker", "krukmakare",
+      "smycken", "guldsmed", "silversmed", "juvelerare", "urmakare",
+      "möbelsnickare", "möbelrestaurering", "tapetserare", "möbeltapetsering",
+      "glasmästare", "glasblåsare", "glaskonst", "blyinfattning",
+      "smed", "konstsmide", "järnhandel", "metallkonst",
+
+      # Tech & Digital (Small/Freelance)
+      "webbyrå", "webbdesigner", "apputveckling", "programmering", "IT-konsult",
+      "SEO", "digital marknadsföring", "sociala medier", "content", "copywriter",
+      "översättare", "översättning", "tolkning", "språktjänster", "korrektur",
+      "videofilmare", "videoredigering", "drönare", "luftfoto", "dokumentär",
+      "ljudtekniker", "ljudstudio", "poddstudio", "inspelning", "mixning"
+    ]
+    exclude: [
+      # Swedish chains & large corporations
+      "ikea", "h&m", "åhléns", "clas ohlson", "stadium", "intersport", "jysk",
+      "ica maxi", "coop forum", "willys", "hemköp", "tempo", "netto",
+      "max burgers", "sibylla", "pressbyrån", "7-eleven", "shell",
+      "espresso house", "joe & the juice", "bagel street", "waynes coffee",
+      # International chains
+      "mcdonald", "burger king", "kfc", "subway", "starbucks", "dunkin",
+      "pizza hut", "dominos", "papa johns", "taco bell",
+      # Large companies & corporations
+      "spotify", "volvo", "ericsson", "scania", "saab", "electrolux", "husqvarna",
+      "nordea", "seb", "swedbank", "handelsbanken", "tre", "telia", "telenor",
+      # Generic exclusions for chains
+      "kedjor", "franchise", "chain", "koncern", "börsbolag", "storföretag",
+      "kedja", "filial", "huvudkontor", "central", "stor", "multinational"
+    ]
+    category: "local_business"
+    multi_location_strategy: "main_only"
+
+  - name: "sweden_nationwide_businesses"
+    activate: false  # 🔴 DISABLED - Focus on Stockholm first, enable later for full nationwide
+    country: "Sweden"
+    city: ""  # No specific city = nationwide search
+    keywords: [
+      # 🍽️ EXPANDED FOOD & BEVERAGE - Target Mom & Pop Establishments
+      # Traditional Swedish
+      "restaurang", "krog", "matställe", "värdshus", "gästgiveri", "närrestaurang",
+      "familjerestaurang", "husmanskost", "svensk mat", "hemlagat", "bondkök",
+
+      # International Cuisines - Small Business Focus
+      "thai take away", "kinarestaurang", "indisk curry", "kebab", "pizzeria",
+      "mexikansk", "italiensk trattoria", "grekisk taverna", "sushiBar",
+      "vietnamesisk pho", "libanesisk", "ethiopisk", "somalisk restaurang",
+
+      # Cafés & Specialty Food
+      "närbutik café", "konditori", "bageri", "kafferostare", "tehus",
+      "delikatess", "ostbutik", "charkuteri", "fiskaffär", "hälsokost",
+
+      # 🛍️ SMALL RETAIL & SPECIALTY SHOPS
+      # Neighborhood essentials
+      "närbutik", "kvartersbutik", "lanthandel", "pressbyråer", "tobaksaffär",
+      "second hand", "vintage", "antikhandel", "loppis", "auktionsverk",
+
+      # Hobby & Interest shops
+      "musikaffär", "konsthandel", "ramaffär", "leksaksaffär", "hobbyaffär",
+      "sybehörsaffär", "tyger", "garnaffär", "pappershandel", "bokhandel",
+
+      # 💼 PROFESSIONAL SERVICES - Solo & Small Firms
+      # Legal & Financial (small practices)
+      "advokat", "jurist", "revisor", "skattedeklaration", "redovisning",
+
+      # Creative & Marketing (freelance/small)
+      "webbyrå", "grafisk design", "fotograf", "videoproduktion", "reklambyrå",
+      "översättare", "copywriter", "marknadsföring", "PR-byrå",
+
+      # 🔧 TRADES & HOME SERVICES - Independent Operators
+      "snickare", "elektriker", "rörmokare", "målare", "hantverkare",
+      "byggnadsarbetare", "takläggare", "golvsliperiet", "kakelläggare",
+      "låssmed", "skomakare", "skräddare", "kemtvätt", "lokalvård",
+
+      # 💆 PERSONAL CARE - Independent Practitioners
+      "frisörsalong", "barberare", "nagelsalong", "fotvård", "massage",
+      "spa", "skönhetssalong", "tatuerare", "piercing", "solarium",
+
+      # 🚗 AUTOMOTIVE - Independent Shops
+      "bilverkstad", "däckverkstad", "plåtslagare", "billackering",
+      "cykelverkstad", "motorcykelverkstad", "mopedservice",
+
+      # 🎓 EDUCATION & TRAINING - Small Schools/Instructors
+      "körskola", "språkskola", "musikskola", "dansskola", "ridskola",
+      "privatlärare", "simskola", "yogastudio", "pilates",
+
+      # 🏥 HEALTH & WELLNESS - Private Practices
+      "tandläkare", "naprapat", "kiropraktor", "akupunktur", "homeopat",
+      "psykolog", "fysioterapeut", "dietist", "logoped", "alternativmedicin",
+
+      # 🎨 ARTISANS & CRAFTS - Makers & Artists
+      "konstnär", "keramiker", "guldsmed", "glasblåsare", "smed",
+      "möbelsnickare", "möbelrestaurering", "krukmakare", "urmakare",
+
+      # 🐕 ANIMAL SERVICES - Independent Providers
+      "hunddagis", "djurpensionat", "hundtrim", "kattpassning", "veterinär",
+      "djuraffär", "hesttrim", "hundinstruktör", "agility"
+    ]
+    exclude: [
+      # Major Swedish chains & corporations
+      "ikea", "h&m", "åhléns", "clas ohlson", "stadium", "jysk", "rusta",
+      "ica maxi", "coop forum", "willys", "hemköp", "city gross",
+      "max burgers", "sibylla", "pressbyrån kedja", "7-eleven",
+      "espresso house", "joe & the juice", "waynes coffee",
+      # International chains
+      "mcdonald", "burger king", "kfc", "subway", "starbucks", "pizza hut",
+      "dominos", "taco bell", "dunkin", "papa johns",
+      # Large corporations
+      "spotify", "volvo", "ericsson", "scania", "electrolux", "husqvarna",
+      "nordea", "seb", "swedbank", "handelsbanken", "telia", "telenor",
+      # Chain indicators
+      "kedjor", "franchise", "koncern", "börsbolag", "filial", "multinational"
+    ]
+    category: "local_business"
+    multi_location_strategy: "all_locations"
+
+  # 🏙️ ADDITIONAL SWEDISH CITIES - Enable when Stockholm is working well
+  - name: "gothenburg_local_businesses"
+    activate: false  # 🔴 DISABLED - Enable after Stockholm success
+    country: "Sweden"
+    city: "Göteborg"
+    keywords: [
+      # Focus on Gothenburg-specific + general Swedish small business terms
+      "närrestaurang", "kvarterskrog", "familjerestaurang", "krog",
+      "thai take away", "pizzeria", "kebab", "sushiBar", "café", "konditori",
+      "frisörsalong", "barberare", "nagelsalong", "massage", "spa",
+      "bilverkstad", "cykelverkstad", "snickare", "elektriker", "rörmokare",
+      "tandläkare", "naprapat", "kiropraktor", "fysioterapeut",
+      "närbutik", "vintage", "second hand", "musikaffär", "bokhandel"
+    ]
+    exclude: ["kedja", "franchise", "koncern", "filial", "storföretag"]
+    category: "local_business"
+    multi_location_strategy: "main_only"
+
+  - name: "malmo_local_businesses"
+    activate: false  # 🔴 DISABLED - Enable after Stockholm success
+    country: "Sweden"
+    city: "Malmö"
+    keywords: [
+      # Focus on Malmö's diverse food scene + services
+      "mångkulturell restaurang", "internationell mat", "mellanöstern",
+      "somalisk restaurang", "arabisk mat", "halal", "kosher",
+      "närrestaurang", "familjerestaurang", "thai", "kebab", "falafel",
+      "konditori", "bageri", "café", "fik", "kaffe",
+      "skönhetssalong", "frisör", "nagelstudio", "hudvård",
+      "närbutik", "etnisk butik", "orientlivs", "kryddbutik"
+    ]
+    exclude: ["kedja", "franchise", "koncern", "filial", "storföretag"]
+    category: "local_business"
+    multi_location_strategy: "main_only"
+
+  # 🎯 SPECIALIZED SEARCHES FOR SPECIFIC NICHES
+
+  - name: "ethnic_food_specialty"
+    activate: false  # 🔴 DISABLED - Niche search for later
+    country: "Sweden"
+    city: "Stockholm"
+    keywords: [
+      # Ultra-specific ethnic food searches
+      "etiopisk injera", "somalisk sambusa", "eritreansk zigni",
+      "syrisk shawarma", "libanesisk meze", "turkisk döner",
+      "afghansk mantu", "persisk khoreshte", "irakisk masgouf",
+      "thailändsk som tam", "kambodjan amok", "laotisk larb",
+      "koreansk kimchi", "japansk ramen", "vietnamesisk bun bo",
+      "indisk biryani", "pakistansk karahi", "bengalisk hilsa",
+      "marockansk tagine", "algerisk couscous", "tunisisk harissa",
+      "mexikansk mole", "peruansk ceviche", "brasiliansk açaí"
+    ]
+    exclude: ["kedja", "franchise", "buffé", "all you can eat"]
+    category: "ethnic_food"
+    multi_location_strategy: "main_only"
+
+  - name: "artisan_crafts_makers"
+    activate: false  # 🔴 DISABLED - Artisan focus for later
+    country: "Sweden"
+    city: "Stockholm"
+    keywords: [
+      # Handmade & artisan focus
+      "handgjort", "handtillverkat", "artisan", "hantverkare",
+      "krukmakare", "keramik atelier", "glasblåsare", "glaskonst",
+      "smycken handgjorda", "silversmide", "guldsmed atelier",
+      "träsnidare", "snickare möbler", "möbeldesign", "unika möbler",
+      "textilkonst", "vävning", "broderi", "quilting", "syateljé",
+      "hudoch läder", "skinnkraft", "handgjorda väskor", "skomakeri",
+      "oljemålning", "akvarell", "skulptur", "konstgalleri privat",
+      "musikinstrument byggare", "violin", "gitarrbyggare"
+    ]
+    exclude: ["massproduktion", "fabrik", "import", "kina", "kedja"]
+    category: "artisan_crafts"
+    multi_location_strategy: "main_only"
+
+  - name: "health_wellness_alternatives"
+    activate: false  # 🔴 DISABLED - Alternative health focus for later
+    country: "Sweden"
+    city: "Stockholm"
+    keywords: [
+      # Alternative & holistic health
+      "alternativ hälsa", "holistisk hälsa", "naturläkekonst",
+      "homeopati", "antroposofi", "steiner", "biodynamisk",
+      "akupunktur", "traditionell kinesisk medicin", "TCM",
+      "ayurveda", "ayurvedisk massage", "chakra healing",
+      "reiki healing", "pranic healing", "energihealing",
+      "zonterapi", "reflexologi", "fotmassage",
+      "aromaterapi", "eteriska oljor", "naturkosmetik",
+      "mindfulness", "meditation", "andning", "breathwork",
+      "yoga terapi", "yin yoga", "kundalini", "ashtanga",
+      "tai chi", "qigong", "zen meditation", "buddhist",
+      "kristall healing", "ädelstensterapi", "feng shui"
+    ]
+    exclude: ["sjukhus", "vårdcentral", "medicinskt center", "klinik stort"]
+    category: "alternative_health"
+    multi_location_strategy: "main_only"
+
+  # Add your own searches here:
+  - name: "your_custom_search"
+    activate: false  # Set to true when ready
+    country: "United States"
+    city: "Your City"
+    keywords: ["your", "keywords", "here"]
+    exclude: ["chains", "to", "exclude"]
+    category: "your_category"
+    multi_location_strategy: "main_only"

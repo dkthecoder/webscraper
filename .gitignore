@@ -151,9 +151,7 @@ geckodriver*
 msedgedriver*
 
 # Web scraping data
-data/temp/
-data/cache/
-data/raw/
+data/
 *.csv.bak
 *.json.bak
 

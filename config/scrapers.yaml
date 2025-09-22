@@ -1,0 +1,163 @@
+# config/scrapers.yaml
+# Scraper-specific configurations - Easy to customize!
+
+# 🔍 SEARCH ENGINE SCRAPER SETTINGS
+search_engines:
+  enabled: true
+  browser: "firefox"  # Options: "firefox", "chrome"
+  headless: true      # Run browser without visible window
+  max_results_per_keyword: 10
+  pagination_pages: 3
+  user_agents:
+    - 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:120.0) Gecko/20100101 Firefox/120.0'
+    - 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0'
+
+  engines:
+    - name: "Google Search"
+      enabled: true
+      base_url: "https://www.google.com"
+      wait_time: [3, 7]  # Random delay range in seconds
+
+    - name: "Google Maps"
+      enabled: true
+      base_url: "https://www.google.com/maps"
+      wait_time: [5, 8]  # Longer delay for Maps
+
+# 📂 DIRECTORY SCRAPER SETTINGS
+directories:
+  enabled: true
+  max_websites_per_keyword: 30
+  rate_limit_delay: [2, 4]  # Random delay between directory searches
+
+  # 🇺🇸 US DIRECTORIES
+  us_directories:
+    - name: 'Manta'
+      search_url: 'https://www.manta.com/search'
+      search_params: {'search': '{keyword} {city}', 'pg': 1}
+      result_selector: 'a[href*="/company/"]'
+      enabled: true
+      countries: ['United States', 'US', 'USA']
+
+    - name: 'Chamber of Commerce'
+      search_url: 'https://www.chamberofcommerce.com/search'
+      search_params: {'q': '{keyword} {city}'}
+      result_selector: 'a[href*="/business/"]'
+      enabled: true
+      countries: ['United States', 'US', 'USA']
+
+    - name: 'Yellow Pages'
+      search_url: 'https://www.yellowpages.com/search'
+      search_params: {'search_terms': '{keyword}', 'geo_location_terms': '{city}'}
+      result_selector: '.info a[href*="http"]'
+      enabled: true
+      countries: ['United States', 'US', 'USA']
+
+  # 🇸🇪 SWEDISH DIRECTORIES
+  swedish_directories:
+    - name: 'Eniro Sverige'
+      search_url: 'https://www.eniro.se/s/{keyword}+{city}'
+      search_params: {}
+      result_selector: 'a[href*="http"]:not([href*="eniro.se"])'
+      enabled: true
+      countries: ['Sweden', 'Sverige']
+
+    - name: 'Hitta.se'
+      search_url: 'https://www.hitta.se/sök'
+      search_params: {'vad': '{keyword}', 'var': '{city}'}
+      result_selector: 'a[href*="http"]:not([href*="hitta.se"])'
+      enabled: true
+      countries: ['Sweden', 'Sverige']
+
+    - name: 'Allabolag.se'
+      search_url: 'https://www.allabolag.se/sök'
+      search_params: {'q': '{keyword} {city}'}
+      result_selector: 'a[href*="http"]:not([href*="allabolag.se"])'
+      enabled: true
+      countries: ['Sweden', 'Sverige']
+
+    - name: 'Gulasidorna.se'
+      search_url: 'https://www.gulasidorna.se/s/{keyword}+{city}'
+      search_params: {}
+      result_selector: 'a[href*="http"]:not([href*="gulasidorna.se"])'
+      enabled: true
+      countries: ['Sweden', 'Sverige']
+
+    - name: 'Merinfo.se'
+      search_url: 'https://www.merinfo.se/sök'
+      search_params: {'q': '{keyword}', 'ort': '{city}'}
+      result_selector: 'a[href*="http"]:not([href*="merinfo.se"])'
+      enabled: true
+      countries: ['Sweden', 'Sverige']
+
+  # 🌍 ADD MORE COUNTRIES HERE
+  # Example for Germany:
+  # german_directories:
+  #   - name: 'Das Örtliche'
+  #     search_url: 'https://www.dasoertliche.de/Themen/{keyword}/{city}'
+  #     search_params: {}
+  #     result_selector: 'a[href*="http"]:not([href*="dasoertliche.de"])'
+  #     enabled: false
+  #     countries: ['Germany', 'Deutschland']
+
+# 📱 SOCIAL MEDIA SCRAPER SETTINGS
+social_media:
+  enabled: false  # Complex implementation - disabled for now
+  platforms:
+    - name: "Facebook Business"
+      enabled: false
+      api_required: true
+
+    - name: "LinkedIn Companies"
+      enabled: false
+      api_required: true
+
+# 🔗 WEBSITE CRAWLER SETTINGS
+website_crawler:
+  enabled: true
+  timeout: 20  # seconds
+  max_pages_per_site: 5
+  follow_redirects: true
+  extract_emails: true
+  extract_phones: true
+  extract_addresses: true
+
+  # Pages to crawl for contact info
+  contact_pages:
+    - ""           # Home page
+    - "/contact"
+    - "/contact-us"
+    - "/contact_us"
+    - "/about"
+    - "/about-us"
+    - "/team"
+    - "/staff"
+    - "/people"
+    - "/leadership"
+    - "/management"
+    - "/press"
+    - "/media"
+    - "/careers"
+    - "/jobs"
+    - "/info"
+    # Swedish contact pages
+    - "/kontakt"
+    - "/kontakta-oss"
+    - "/om-oss"
+    - "/personal"
+    - "/ledning"
+
+
+# ⚙️ GENERAL SCRAPER SETTINGS
+general:
+  respect_robots_txt: true
+  max_retries: 3
+  retry_delay: 5.0
+  concurrent_requests: 2
+
+  # User agent rotation
+  rotate_user_agents: true
+  user_agents:
+    - 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+    - 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+    - 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0'
+    - 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:120.0) Gecko/20100101 Firefox/120.0'

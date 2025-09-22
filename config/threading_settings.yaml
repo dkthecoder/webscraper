@@ -1,0 +1,56 @@
+# 🧵 HYBRID THREADING CONFIGURATION
+# Combines keyword-level parallelism with hybrid scraper approach
+
+threading:
+  enabled: true
+
+  # 🔍 SELENIUM THREADING (Keyword-Level Parallelism)
+  selenium:
+    max_browser_instances: 3              # Max concurrent Firefox browsers
+    keywords_per_thread: 44               # 130 keywords ÷ 3 = ~44 per thread
+    thread_delay_offset: [10, 30]        # Stagger thread starts (seconds)
+
+  # 📂 DIRECTORY THREADING (Hybrid Approach)
+  directory:
+    max_concurrent_requests: 8           # Parallel directory requests
+    request_delay: [0.5, 2.0]           # Delay between requests (seconds)
+
+  # 🌐 WEBSITE CRAWLER THREADING
+  website_crawler:
+    max_workers: 12                      # Parallel contact extraction
+    timeout_per_site: 15                 # Timeout per website (seconds)
+
+  # 🛡️ ANTI-DETECTION STRATEGIES
+  anti_detection:
+    random_user_agents: true             # Rotate user agents per thread
+    thread_ip_rotation: false            # Requires proxy setup
+    request_jittering: true              # Random delays between requests
+    failure_backoff: true                # Exponential backoff on failures
+
+    # Detection probability mitigation
+    max_requests_per_minute: 30          # Rate limiting per thread
+    cooldown_on_captcha: 300             # 5 min cooldown if CAPTCHA detected
+    switch_to_directories_on_block: true # Fallback to directories if blocked
+
+# 📊 PERFORMANCE TARGETS
+performance:
+  target_completion_time: "15 minutes"   # Goal for 130 keywords
+  estimated_speedup: "4.3x"             # vs sequential approach
+  memory_usage_limit: "1.5GB"           # Max RAM usage
+
+# 🚨 FAILURE HANDLING
+failure_handling:
+  max_retries_per_keyword: 2            # Retry failed keywords
+  thread_failure_tolerance: 1           # Continue if 1 thread fails
+  graceful_degradation: true            # Reduce threading if issues detected
+  emergency_sequential_fallback: true   # Fall back to single-thread if needed
+
+# 🎯 THREAD ASSIGNMENT STRATEGY
+thread_assignment:
+  # Split keywords by category for better load balancing
+  thread_1_categories: ["restaurants", "food", "hospitality"]
+  thread_2_categories: ["services", "trades", "construction"]
+  thread_3_categories: ["professional", "retail", "healthcare"]
+
+  # Backup: round-robin assignment if category assignment fails
+  fallback_strategy: "round_robin"
