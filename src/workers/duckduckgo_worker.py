@@ -15,9 +15,10 @@ from selenium.webdriver.support import expected_conditions as EC
 from urllib.parse import quote_plus
 
 from workers.base_worker import BaseWorker
+from workers.unified_navigation import UnifiedNavigationMixin
 from models.business import BusinessContact
 
-class DuckDuckGoWorker(BaseWorker):
+class DuckDuckGoWorker(BaseWorker, UnifiedNavigationMixin):
     """
     DuckDuckGo Search specialized scraper worker
 
@@ -47,14 +48,11 @@ class DuckDuckGoWorker(BaseWorker):
             query = f"{keyword} {city} {country}"
             self.logger.info(f"🔍 DuckDuckGo searching: '{query}'")
 
-            # Navigate to DuckDuckGo and search
-            search_url = self.search_url.format(query=quote_plus(query))
-
-            if not self.safe_navigate(search_url):
+            # Use mobile-first navigation strategy
+            base_url = "https://duckduckgo.com/"
+            if not self.mobile_first_navigation(base_url, query, "search"):
+                self.logger.warning("⚠️ DuckDuckGo navigation failed on all attempts")
                 return []
-
-            # Handle any consent dialogs (DuckDuckGo usually doesn't have them, but just in case)
-            self._handle_duckduckgo_consent()
 
             # Wait for results to load
             time.sleep(random.uniform(2, 4))
@@ -266,89 +264,3 @@ class DuckDuckGoWorker(BaseWorker):
 
         return business
 
-    def _handle_duckduckgo_consent(self) -> bool:
-        """
-        Handle DuckDuckGo cookie consent dialog
-
-        Returns:
-            True if consent handled successfully, False otherwise
-        """
-        try:
-            page_source = self.browser.page_source.lower()
-
-            # Check if consent dialog is present
-            consent_indicators = [
-                'accept cookies',
-                'accept all',
-                'cookie consent',
-                'privacy',
-                'we use cookies',
-                'i accept',
-                'manage cookies'
-            ]
-
-            has_consent_dialog = any(indicator in page_source for indicator in consent_indicators)
-
-            if not has_consent_dialog:
-                self.logger.debug("🦆 DuckDuckGo: No consent dialog detected")
-                return True
-
-            self.logger.info("🍪 DuckDuckGo consent dialog detected - attempting to handle")
-
-            # DuckDuckGo consent button selectors (simpler than Bing)
-            consent_selectors = [
-                'button[id*="accept"]',
-                'button:contains("Accept")',
-                'button:contains("I accept")',
-                'button:contains("Accept all")',
-                '.consent-accept',
-                '.cookie-accept',
-                '[data-accept-cookies]',
-                'input[type="button"][value*="Accept"]',
-                'input[type="button"][value*="I accept"]'
-            ]
-
-            for selector in consent_selectors:
-                try:
-                    if ':contains(' in selector:
-                        # Handle text-based selectors
-                        text = selector.split(':contains("')[1].split('")')[0]
-                        buttons = self.browser.find_elements(By.TAG_NAME, 'button')
-                        for button in buttons:
-                            if text.lower() in button.text.lower():
-                                self.click_element_safely(button)
-                                time.sleep(2)
-                                self.logger.info(f"✅ DuckDuckGo consent accepted with text: {text}")
-                                return True
-                    else:
-                        # Regular CSS selector
-                        button = self.wait_for_element(selector, timeout=3)
-                        if button and button.is_displayed():
-                            if self.click_element_safely(button):
-                                time.sleep(2)
-                                self.logger.info(f"✅ DuckDuckGo consent accepted with selector: {selector}")
-                                return True
-                except Exception as e:
-                    self.logger.debug(f"DuckDuckGo consent selector failed {selector}: {e}")
-                    continue
-
-            # Fallback: Try to find any visible button with accept-like text
-            try:
-                buttons = self.browser.find_elements(By.TAG_NAME, 'button')
-                for button in buttons:
-                    if button.is_displayed():
-                        button_text = button.text.lower()
-                        if any(word in button_text for word in ['accept', 'agree', 'continue', 'proceed']):
-                            if self.click_element_safely(button):
-                                time.sleep(2)
-                                self.logger.info(f"✅ DuckDuckGo consent accepted with fallback button: {button_text}")
-                                return True
-            except:
-                pass
-
-            self.logger.info("🦆 DuckDuckGo: No consent dialog found or handled - continuing (DuckDuckGo rarely has consent dialogs)")
-            return True
-
-        except Exception as e:
-            self.logger.error(f"❌ DuckDuckGo consent handling error: {e}")
-            return True  # Continue anyway since DuckDuckGo rarely blocks

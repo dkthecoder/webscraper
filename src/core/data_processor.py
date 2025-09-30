@@ -14,6 +14,12 @@ from fuzzywuzzy import fuzz
 
 from models.business import BusinessContact
 
+# Import database manager
+import sys
+import os
+sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..', 'data'))
+from db_manager import BusinessDatabaseManager
+
 class DataProcessor:
     """
     Unified data processing pipeline
@@ -30,7 +36,8 @@ class DataProcessor:
         self.config = config
         self.logger = logger or logging.getLogger(__name__)
 
-        # Note: Deduplication removed - will be handled differently
+        # Initialize database manager for deduplication and storage
+        self.db_manager = BusinessDatabaseManager(logger=self.logger)
 
         # Email patterns for discovery
         self.email_patterns = [
@@ -87,11 +94,25 @@ class DataProcessor:
             # Step 8: Score data quality
             business.confidence_score = self._calculate_confidence_score(business)
 
-            # Note: Deduplication removed - will be handled differently (e.g., database)
+            # Step 9: Database deduplication and storage
+            existing_business, match_type = self.db_manager.find_existing_business(business)
 
-            self.logger.debug(f"✅ Enhanced business: {business.business_name} (confidence: {business.confidence_score:.2f})")
+            if existing_business:
+                # INCREMENTAL UPDATE - merge new data with existing
+                merged_business = self.db_manager.merge_and_update(existing_business, business)
+                self.logger.info(f"📝 Updated existing business: {business.business_name} (match: {match_type})")
 
-            return business
+                # Convert database dict back to BusinessContact object
+                updated_contact = self._dict_to_business_contact(merged_business)
+                return updated_contact
+            else:
+                # NEW BUSINESS - insert fresh record
+                new_business = self.db_manager.insert_new_business(business)
+                self.logger.info(f"✨ New business added: {business.business_name}")
+
+                # Convert database dict back to BusinessContact object
+                new_contact = self._dict_to_business_contact(new_business)
+                return new_contact
 
         except Exception as e:
             self.logger.error(f"❌ Error processing business {getattr(business, 'business_name', 'unknown')}: {e}")
@@ -472,10 +493,32 @@ class DataProcessor:
 
         return unique_businesses
 
-    def get_statistics(self) -> Dict[str, Any]:
-        """Get processing statistics"""
-        return {
-            'total_processed': getattr(self, '_total_processed', 0),
-            'total_enhanced': getattr(self, '_total_enhanced', 0),
-            'deduplication_stats': self.dedup_manager.get_statistics()
-        }
+    def _dict_to_business_contact(self, business_dict: Dict[str, Any]) -> BusinessContact:
+        """Convert database dictionary back to BusinessContact object"""
+        contact = BusinessContact(
+            business_name=business_dict['business_name'],
+            website=f"https://{business_dict['website_domain']}" if business_dict['website_domain'] else None,
+            phone=business_dict['phone_normalized'],
+            email=business_dict['email'],
+            address=business_dict['address'],
+            city=business_dict['city']
+        )
+
+        # Set additional attributes if available
+        if business_dict.get('latitude'):
+            contact.latitude = business_dict['latitude']
+        if business_dict.get('longitude'):
+            contact.longitude = business_dict['longitude']
+        if business_dict.get('confidence_score'):
+            contact.confidence_score = business_dict['confidence_score']
+        if business_dict.get('country'):
+            contact.country = business_dict['country']
+
+        # Set database ID for tracking
+        contact.database_id = business_dict['id']
+
+        return contact
+
+    def get_database_statistics(self) -> Dict[str, Any]:
+        """Get database statistics"""
+        return self.db_manager.get_database_stats()

@@ -37,7 +37,7 @@ def setup_logging(config: Dict[str, Any]) -> logging.Logger:
     log_config = config.get('global_settings', {}).get('logging', {})
 
     # Create logs directory
-    log_file_path = log_config.get('log_file_path', 'logs/scraper.log')
+    log_file_path = log_config.get('log_file_path', 'data/logs/scraper.log')
     log_file = Path(log_file_path)
     log_file.parent.mkdir(parents=True, exist_ok=True)
 

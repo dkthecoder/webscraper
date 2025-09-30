@@ -15,9 +15,10 @@ from selenium.webdriver.support import expected_conditions as EC
 from urllib.parse import quote_plus
 
 from workers.base_worker import BaseWorker
+from workers.unified_navigation import UnifiedNavigationMixin
 from models.business import BusinessContact
 
-class GoogleSearchWorker(BaseWorker):
+class GoogleSearchWorker(BaseWorker, UnifiedNavigationMixin):
     """
     Google Search specialized scraper worker
 
@@ -52,12 +53,10 @@ class GoogleSearchWorker(BaseWorker):
             query = f"{keyword} {city} {country}"
             self.logger.info(f"🔍 GoogleSearch searching: '{query}'")
 
-            # Navigate to Google
-            if not self._navigate_to_google():
-                return []
-
-            # Perform search
-            if not self._perform_search(query):
+            # Use unified mobile-first navigation for Google Search
+            base_url = "https://www.google.se/search"
+            if not self.mobile_first_navigation(base_url, query, "search"):
+                self.logger.warning("⚠️ GoogleSearch navigation failed on all attempts")
                 return []
 
             # Extract search results

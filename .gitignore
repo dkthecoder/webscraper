@@ -156,7 +156,7 @@ data/
 *.json.bak
 
 # Logs
-logs/
+data/logs/
 *.log
 
 # Configuration files with sensitive data

@@ -133,7 +133,7 @@ global_deduplication:
   logging:
     show_progress: true          # Real-time progress display
     log_to_file: true           # Also save to log file
-    log_file_path: "logs/scraper.log"
+    log_file_path: "data/logs/scraper.log"
     console_level: "INFO"        # DEBUG, INFO, WARNING, ERROR
     file_level: "DEBUG"         # More detailed in file
 

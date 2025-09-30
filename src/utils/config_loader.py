@@ -145,7 +145,7 @@ class ConfigLoader:
         defaults = {
             'show_progress': True,
             'log_to_file': True,
-            'log_file_path': 'logs/scraper.log',
+            'log_file_path': 'data/logs/scraper.log',
             'console_level': 'INFO',
             'file_level': 'DEBUG'
         }

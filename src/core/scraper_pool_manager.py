@@ -170,6 +170,9 @@ class ScraperPoolManager:
         """
         self.logger.info(f"🚀 Starting scraper pool with {len(search_targets)} search targets")
 
+        # Set current search name for final export
+        self.current_search_name = search_targets[0].get('name', 'session') if search_targets else 'session'
+
         # Prepare keyword queue
         all_keywords = []
         for target in search_targets:
@@ -363,33 +366,37 @@ class ScraperPoolManager:
         return worker_stats
 
     def _generate_final_report(self, session_results: Dict[str, Any]) -> Dict[str, Any]:
-        """Generate comprehensive final report"""
+        """Generate comprehensive final report with database statistics"""
 
-        # Deduplicate all businesses
-        all_businesses = session_results['businesses_found']
-        unique_businesses = self.data_processor.deduplicate_businesses(all_businesses)
+        # Get database statistics
+        db_stats = self.data_processor.get_database_statistics()
+        export_stats = self.export_manager.get_export_statistics()
 
         # Generate report
         report = {
             'session_summary': {
-                'total_businesses_found': len(all_businesses),
-                'unique_businesses': len(unique_businesses),
-                'deduplication_rate': len(all_businesses) - len(unique_businesses),
+                'total_businesses_in_db': db_stats['total_businesses'],
+                'unexported_businesses': db_stats['unexported_businesses'],
                 'keywords_processed': sum(stats.get('keywords_processed', 0) for stats in session_results['worker_stats'].values()),
-                'total_errors': len(session_results['errors'])
+                'total_errors': len(session_results['errors']),
+                'source_breakdown': db_stats['source_breakdown']
             },
             'worker_performance': session_results['worker_stats'],
-            'export_files': self.export_manager.get_exported_files(),
+            'database_stats': db_stats,
+            'export_stats': export_stats,
             'errors': session_results['errors'][:10]  # Limit errors in report
         }
 
-        self.logger.info(f"📊 FINAL REPORT: {report['session_summary']['unique_businesses']} unique businesses from {report['session_summary']['keywords_processed']} keywords")
+        self.logger.info(f"📊 FINAL REPORT: {db_stats['total_businesses']} businesses in database, {db_stats['unexported_businesses']} unexported")
 
-        # Final consolidated export
-        if unique_businesses:
-            final_export_path = self.export_manager.export_final_consolidated(unique_businesses)
+        # Force final export of any remaining unexported businesses
+        search_name = getattr(self, 'current_search_name', 'final_session')
+        final_export_path = self.export_manager.force_export_all(search_name)
+        if final_export_path:
             report['final_export_path'] = final_export_path
-            self.logger.info(f"📁 Final consolidated export: {final_export_path}")
+            self.logger.info(f"📁 Final export completed: {final_export_path}")
+        else:
+            self.logger.info("📁 No remaining businesses to export")
 
         return report
 
